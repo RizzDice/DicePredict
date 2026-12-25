@@ -1,0 +1,348 @@
+
+-- AYO AND sEb0goty | DICE GUI
+-- Cosmetic standalone version
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local old = playerGui:FindFirstChild("AyoDiceGui")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "AyoDiceGui"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local C = {
+    panel = Color3.fromRGB(8, 24, 21),
+    inside = Color3.fromRGB(17, 32, 30),
+    purple = Color3.fromRGB(174, 91, 255),
+    blue = Color3.fromRGB(105, 155, 255),
+    mint = Color3.fromRGB(62, 255, 174),
+    white = Color3.fromRGB(240, 240, 240),
+    muted = Color3.fromRGB(145, 140, 165),
+}
+
+local main = Instance.new("Frame")
+main.Name = "MainFrame"
+main.Size = UDim2.fromOffset(270, 330)
+main.Position = UDim2.new(0.5, -135, 0.5, -165)
+main.BackgroundColor3 = C.panel
+main.BorderSizePixel = 0
+main.Parent = gui
+
+local outline = Instance.new("UIStroke")
+outline.Color = C.purple
+outline.Thickness = 1.5
+outline.Parent = main
+
+-- HEADER GRADIENT
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 43)
+header.BackgroundColor3 = C.purple
+header.BorderSizePixel = 0
+header.Parent = main
+
+local headerGradient = Instance.new("UIGradient")
+headerGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(112, 65, 195)),
+    ColorSequenceKeypoint.new(0.55, Color3.fromRGB(105, 125, 195)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(42, 170, 125))
+})
+headerGradient.Parent = header
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -100, 1, 0)
+title.Position = UDim2.fromOffset(12, 0)
+title.BackgroundTransparency = 1
+title.Text = "Ayo and sEb0goty"
+title.TextColor3 = C.white
+title.TextSize = 14
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = header
+
+local fpsBadge = Instance.new("TextLabel")
+fpsBadge.Size = UDim2.fromOffset(44, 23)
+fpsBadge.Position = UDim2.new(1, -72, 0, 10)
+fpsBadge.BackgroundColor3 = Color3.fromRGB(8, 45, 34)
+fpsBadge.Text = "50fps"
+fpsBadge.TextColor3 = C.mint
+fpsBadge.TextSize = 11
+fpsBadge.Font = Enum.Font.GothamBold
+fpsBadge.Parent = header
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(22, 23)
+close.Position = UDim2.new(1, -27, 0, 10)
+close.BackgroundColor3 = Color3.fromRGB(13, 43, 36)
+close.Text = "X"
+close.TextColor3 = C.white
+close.TextSize = 13
+close.Font = Enum.Font.GothamBold
+close.Parent = header
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+-- DRAG
+local dragging = false
+local dragStart
+local startPosition
+
+header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPosition = main.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+-- STATUS
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, -24, 0, 22)
+status.Position = UDim2.fromOffset(12, 46)
+status.BackgroundTransparency = 1
+status.Text = "SMART  ·  OWN IL  ·  0%"
+status.TextColor3 = C.muted
+status.TextSize = 9
+status.Font = Enum.Font.Gotham
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.Parent = main
+
+-- COLOR GRID
+local gridHolder = Instance.new("Frame")
+gridHolder.Size = UDim2.new(1, -24, 0, 126)
+gridHolder.Position = UDim2.fromOffset(12, 68)
+gridHolder.BackgroundTransparency = 1
+gridHolder.Parent = main
+
+local grid = Instance.new("UIGridLayout")
+grid.CellSize = UDim2.new(0.49, 0, 0, 37)
+grid.CellPadding = UDim2.fromOffset(5, 5)
+grid.FillDirectionMaxCells = 2
+grid.SortOrder = Enum.SortOrder.LayoutOrder
+grid.Parent = gridHolder
+
+local colors = {
+    {name = "YELLOW", color = Color3.fromRGB(225, 183, 27), text = Color3.fromRGB(255, 255, 255)},
+    {name = "RED", color = Color3.fromRGB(204, 43, 48), text = Color3.fromRGB(255, 255, 255)},
+    {name = "BLUE", color = Color3.fromRGB(37, 105, 210), text = Color3.fromRGB(130, 255, 225)},
+    {name = "PURPLE", color = Color3.fromRGB(145, 55, 215), text = Color3.fromRGB(130, 255, 225)},
+    {name = "ORANGE", color = Color3.fromRGB(218, 112, 30), text = Color3.fromRGB(255, 255, 255)},
+    {name = "GREEN", color = Color3.fromRGB(27, 165, 85), text = Color3.fromRGB(255, 255, 255)}
+}
+
+local selected = {}
+local strokes = {}
+local selectLabel
+
+local function updateSelection()
+    local count = 0
+    for i = 1, 6 do
+        local active = selected[i] == true
+        strokes[i].Enabled = active
+        strokes[i].Thickness = 2
+        if active then count += 1 end
+    end
+
+    local result = {}
+    for i = 1, 6 do
+        if selected[i] then
+            table.insert(result, tostring(i))
+        end
+    end
+
+    selectLabel.Text = count > 0
+        and "SELECT: " .. table.concat(result, " + ")
+        or "SELECT: NONE"
+end
+
+for i, data in ipairs(colors) do
+    local button = Instance.new("TextButton")
+    button.Name = data.name
+    button.LayoutOrder = i
+    button.BackgroundColor3 = data.color
+    button.Text = ""
+    button.AutoButtonColor = true
+    button.Parent = gridHolder
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 2)
+    corner.Parent = button
+
+    local number = Instance.new("TextLabel")
+    number.Size = UDim2.fromOffset(27, 37)
+    number.Position = UDim2.fromOffset(5, 0)
+    number.BackgroundTransparency = 1
+    number.Text = tostring(i)
+    number.TextColor3 = data.text
+    number.TextSize = 20
+    number.Font = Enum.Font.GothamBold
+    number.Parent = button
+
+    local name = Instance.new("TextLabel")
+    name.Size = UDim2.new(1, -38, 1, 0)
+    name.Position = UDim2.fromOffset(35, 0)
+    name.BackgroundTransparency = 1
+    name.Text = data.name
+    name.TextColor3 = Color3.fromRGB(235, 235, 235)
+    name.TextSize = 10
+    name.Font = Enum.Font.Gotham
+    name.TextXAlignment = Enum.TextXAlignment.Left
+    name.Parent = button
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = C.mint
+    stroke.Thickness = 2
+    stroke.Enabled = false
+    stroke.Parent = button
+    strokes[i] = stroke
+
+    button.MouseButton1Click:Connect(function()
+        if selected[i] then
+            selected[i] = nil
+        else
+            local count = 0
+            for _, value in pairs(selected) do
+                if value then count += 1 end
+            end
+            if count < 2 then
+                selected[i] = true
+            end
+        end
+        updateSelection()
+    end)
+end
+
+-- SELECT BAR
+selectLabel = Instance.new("TextLabel")
+selectLabel.Size = UDim2.new(1, -24, 0, 29)
+selectLabel.Position = UDim2.fromOffset(12, 201)
+selectLabel.BackgroundColor3 = C.inside
+selectLabel.Text = "SELECT: NONE"
+selectLabel.TextColor3 = C.purple
+selectLabel.TextSize = 11
+selectLabel.Font = Enum.Font.GothamBold
+selectLabel.Parent = main
+
+-- PREDICT BUTTON
+local predict = Instance.new("TextButton")
+predict.Size = UDim2.new(1, -24, 0, 39)
+predict.Position = UDim2.fromOffset(12, 237)
+predict.BackgroundColor3 = C.purple
+predict.Text = "PREDICT"
+predict.TextColor3 = Color3.fromRGB(5, 40, 30)
+predict.TextSize = 14
+predict.Font = Enum.Font.GothamBold
+predict.Parent = main
+
+local predictGradient = Instance.new("UIGradient")
+predictGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(160, 75, 255)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(100, 150, 240)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 245, 155))
+})
+predictGradient.Parent = predict
+
+predict.MouseButton1Click:Connect(function()
+    selected = {}
+
+    local first = math.random(1, 6)
+    local second = math.random(1, 5)
+    if second >= first then
+        second += 1
+    end
+
+    selected[first] = true
+    selected[second] = true
+    updateSelection()
+end)
+
+-- BOTTOM BUTTONS
+local function makeBottomButton(text, x, width)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(width, 0, 0, 25)
+    button.Position = UDim2.new(x, 0, 0, 283)
+    button.BackgroundColor3 = Color3.fromRGB(20, 39, 35)
+    button.Text = text
+    button.TextColor3 = C.muted
+    button.TextSize = 9
+    button.Font = Enum.Font.GothamBold
+    button.Parent = main
+    return button
+end
+
+local fpsButton = makeBottomButton("FPS BOOST: OFF", 0.05, 0.45)
+local resetButton = makeBottomButton("RESET", 0.53, 0.42)
+
+resetButton.MouseButton1Click:Connect(function()
+    selected = {}
+    updateSelection()
+end)
+
+-- FPS BOOST LOCAL VISUAL
+local boosted = false
+local saved = {}
+
+fpsButton.MouseButton1Click:Connect(function()
+    boosted = not boosted
+
+    if boosted then
+        saved.GlobalShadows = Lighting.GlobalShadows
+        saved.FogEnd = Lighting.FogEnd
+
+        Lighting.GlobalShadows = false
+        Lighting.FogEnd = 100000
+
+        for _, effect in ipairs(Lighting:GetChildren()) do
+            if effect:IsA("PostEffect") then
+                saved[effect] = effect.Enabled
+                effect.Enabled = false
+            end
+        end
+
+        fpsButton.Text = "FPS BOOST: ON"
+    else
+        Lighting.GlobalShadows = saved.GlobalShadows
+        Lighting.FogEnd = saved.FogEnd
+
+        for effect, enabled in pairs(saved) do
+            if typeof(effect) == "Instance" and effect.Parent then
+                effect.Enabled = enabled
+            end
+        end
+
+        saved = {}
+        fpsButton.Text = "FPS BOOST: OFF"
+    end
+end)
